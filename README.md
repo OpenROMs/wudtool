@@ -81,6 +81,8 @@ Key handling:
 - `--disc-key HEX` or `--disc-key-file FILE` — WUD disc key used for the
   partition table and SI partition. If omitted, `game.key` is looked for beside
   the input image.
+  If you pass an explicit disc key, a loose `game.key` is treated as the title
+  key instead (matching setups where `game.key` holds the title key).
 - `--title-key HEX` or `--title-key-file FILE` — optional; when supplied it
   skips ticket-based title-key derivation.
 - `--dev` — use the development common key.

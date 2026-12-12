@@ -25,10 +25,20 @@ DiscKeys build_disc_keys(const fs::path& input, const fs::path& exe_dir,
   keys.dev = options.dev;
   keys.common_key = resolve_key(options.common_key, options.common_key_file,
                                 key_fallbacks(input, exe_dir, "common.key"));
-  keys.disc_key = resolve_key(options.disc_key, options.disc_key_file,
-                              key_fallbacks(input, exe_dir, "game.key"));
-  keys.title_key = resolve_key(options.title_key, options.title_key_file,
-                               key_fallbacks(input, exe_dir, "title.key"));
+
+  const bool explicit_disc_key = options.disc_key || options.disc_key_file;
+  if (explicit_disc_key) {
+    keys.disc_key = resolve_key(options.disc_key, options.disc_key_file, {});
+    // With an explicit disc key, a loose game.key is most likely the title key.
+    auto title_paths = key_fallbacks(input, exe_dir, "title.key");
+    const auto game_paths = key_fallbacks(input, exe_dir, "game.key");
+    title_paths.insert(title_paths.end(), game_paths.begin(), game_paths.end());
+    keys.title_key = resolve_key(options.title_key, options.title_key_file, title_paths);
+  } else {
+    keys.disc_key = resolve_key({}, {}, key_fallbacks(input, exe_dir, "game.key"));
+    keys.title_key = resolve_key(options.title_key, options.title_key_file,
+                                 key_fallbacks(input, exe_dir, "title.key"));
+  }
   if (!keys.disc_key && keys.title_key) keys.disc_key = keys.title_key;
   return keys;
 }
