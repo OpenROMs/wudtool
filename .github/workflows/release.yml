@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x86_64
+            exe: wudtool
+          - os: windows-latest
+            name: windows-x86_64
+            exe: wudtool.exe
+          - os: macos-13
+            name: macos-x86_64
+            exe: wudtool
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Stage package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          if [ -f "build/${{ matrix.exe }}" ]; then
+            cp "build/${{ matrix.exe }}" stage/
+          else
+            cp "build/Release/${{ matrix.exe }}" stage/
+          fi
+          cp README.md LICENSE ATTRIBUTION.md CHANGELOG.md stage/
+          cmake -E tar cf "wudtool-${{ matrix.name }}.tar.gz" --format=gnutar stage
+          cmake -E tar cf "wudtool-${{ matrix.name }}.zip" --format=zip stage
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wudtool-${{ matrix.name }}
+          path: |
+            wudtool-${{ matrix.name }}.tar.gz
+            wudtool-${{ matrix.name }}.zip
+          if-no-files-found: error
+
+      - name: Publish release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            wudtool-${{ matrix.name }}.tar.gz
+            wudtool-${{ matrix.name }}.zip
+          generate_release_notes: true

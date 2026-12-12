@@ -1,0 +1,9 @@
+{
+  "name": "wudtool",
+  "version-string": "0.1.0",
+  "description": "Clean-room Wii U .wud/.wux disc image toolkit",
+  "license": "GPL-3.0-or-later",
+  "dependencies": [
+    "cli11"
+  ]
+}

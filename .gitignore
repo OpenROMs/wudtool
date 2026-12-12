@@ -1,0 +1,11 @@
+/build/
+/build-*/
+/.vs/
+/.vscode/
+*.user
+*.suo
+*.o
+*.obj
+*.exe
+*.pdb
+*.dSYM/
