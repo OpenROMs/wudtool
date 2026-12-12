@@ -56,8 +56,8 @@ jobs:
             cp "build/Release/${{ matrix.exe }}" stage/
           fi
           cp README.md LICENSE ATTRIBUTION.md CHANGELOG.md stage/
-          cmake -E tar cf "wudtool-${{ matrix.name }}.tar.gz" --format=gnutar stage
-          cmake -E tar cf "wudtool-${{ matrix.name }}.zip" --format=zip stage
+          (cd stage && cmake -E tar czf "../wudtool-${{ matrix.name }}.tar.gz" --format=gnutar .)
+          (cd stage && cmake -E tar cf "../wudtool-${{ matrix.name }}.zip" --format=zip .)
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
